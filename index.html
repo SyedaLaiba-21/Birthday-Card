@@ -203,9 +203,12 @@ let seconds=10;const timer=setInterval(()=>{seconds--;$("#timer").textContent=se
 function confetti(n=90){const colors=["#d4af6a","#f0d89a","#8fa6cf","#3d62b8","#fff"];for(let i=0;i<n;i++){let el=document.createElement("i");el.className="confetti";el.style.left=Math.random()*100+"vw";el.style.background=colors[i%colors.length];el.style.animationDelay=Math.random()*1.2+"s";document.body.append(el);setTimeout(()=>el.remove(),4800)}}
 function tone(freq=600){if(!soundOn)return;try{let c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.frequency.value=freq;g.gain.setValueAtTime(.07,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.32);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.33);setTimeout(()=>c.close(),500)}catch(e){}}
 const bgm=$("#bgm");bgm.volume=.5;
-function startMusic(){if(soundOn&&bgm.paused)bgm.play().catch(()=>{})}
+function startMusic(){if(soundOn&&bgm.paused)bgm.play().catch(e=>console.log("Music blocked or missing:",e))}
 startMusic();
-["click","touchstart","keydown"].forEach(ev=>document.addEventListener(ev,function once(){startMusic();if(!bgm.paused)document.removeEventListener(ev,once)},{passive:true}));
+window.addEventListener("load",startMusic);
+bgm.addEventListener("canplay",startMusic,{once:true});
+const unlock=()=>{startMusic();if(!bgm.paused)["pointerdown","click","keydown","touchstart","touchend","wheel"].forEach(ev=>document.removeEventListener(ev,unlock))};
+["pointerdown","click","keydown","touchstart","touchend","wheel"].forEach(ev=>document.addEventListener(ev,unlock,{passive:true}));
 $("#soundBtn").onclick=()=>{soundOn=!soundOn;$("#soundBtn").textContent=soundOn?"♪ Sounds: On":"♪ Sounds: Off";if(soundOn)bgm.play().catch(()=>{});else bgm.pause()};
 let typed=false;function typeGreeting(){if(typed)return;typed=true;const msg=`Happy birthday, ${SETTINGS.name},! May your day be as lovely as your heart. You deserve laughter that never ends, dreams that take flight and love in every little moment.`;let i=0;const el=$("#typed");const t=setInterval(()=>{el.textContent+=msg[i++]||"";if(i>=msg.length)clearInterval(t)},35)}
 $("#yes").onclick=()=>{$("#answer").innerHTML="<div style='font-size:62px'></div><h3>Your surprise is a heart full of love!</h3><p>You are appreciated more than words can say. Today is your day—enjoy every magical second!</p>";confetti(100);tone(760)};
